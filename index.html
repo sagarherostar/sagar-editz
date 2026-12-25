@@ -53,7 +53,7 @@ footer{text-align:center;color:#777;padding:25px;border-top:1px solid #222;font-
    <label>Event date</label><input id="eventDate" type="date">
    <label>Upload event photos</label><input id="photos" type="file" accept="image/*" multiple>
    <div class="drop">Select multiple JPG / PNG photos from your device</div>
-   <button style="width:100%" onclick="createEvent()">Create Event & Generate QR</button>
+   <button style="width:100%" onclick="createPhotoEvent()">Create Event & Generate QR</button>
    <div class="note">Prototype note: abhi event aur photos isi browser mein rehte hain. Live multi-device customer access ke liye secure cloud storage aur backend connect karna hoga.</div>
   </div>
   <div class="card">
@@ -83,7 +83,7 @@ footer{text-align:center;color:#777;padding:25px;border-top:1px solid #222;font-
 const events=[];let currentQR=null,stream=null;
 document.getElementById('year').textContent=new Date().getFullYear();
 function showSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
-function createEvent(){
+function createPhotoEvent(){
  const name=document.getElementById('eventName').value.trim(),type=document.getElementById('eventType').value,date=document.getElementById('eventDate').value,files=[...document.getElementById('photos').files];
  if(!name){alert('Please enter event name.');return}
  if(!files.length){alert('Please select at least one photo.');return}
