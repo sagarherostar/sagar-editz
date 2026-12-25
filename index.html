@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAGAR EDITz | Smart Photo Gallery</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--gold:#d6ad55;--muted:#aaa;--line:#303030}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f2eb;font-family:Inter,Arial,sans-serif}
+header{padding:20px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090909ed;z-index:5}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:23px}.brand small{display:block;font-size:9px;color:#aaa;letter-spacing:4px;margin-top:4px}
+nav{display:flex;gap:10px;flex-wrap:wrap}button,.btn{background:var(--gold);color:#111;border:0;padding:11px 16px;border-radius:8px;font-weight:750;cursor:pointer}
+button.secondary{background:#242424;color:#eee;border:1px solid #444}button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1120px;margin:auto;padding:30px 20px 70px}.hero{padding:45px 25px;border:1px solid #4a3b20;border-radius:18px;background:radial-gradient(ellipse at top right,#3b2d14 0,#14110b 36%,#101010 75%);text-align:center}
+.kicker{color:var(--gold);letter-spacing:3px;font-size:11px;font-weight:bold}.hero h1{font-size:clamp(32px,6vw,58px);margin:12px 0}.hero p{color:#c4c0b8;max-width:650px;margin:0 auto 22px;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}.stat strong{display:block;color:var(--gold);font-size:25px}.stat span{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}.card h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.6}
+label{display:block;font-size:13px;color:#d9d2c4;margin:12px 0 6px}input,select{width:100%;padding:12px;background:#0c0c0c;border:1px solid #444;border-radius:8px;color:white}
+.drop{border:1px dashed #76613a;border-radius:10px;padding:20px;text-align:center;color:#cfc4aa;margin:12px 0}.event-list{display:grid;gap:10px}.event{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;background:#0d0d0d;border:1px solid #333;border-radius:9px}.event b{display:block}.event small{color:#aaa}
+#qrWrap{display:none;text-align:center;margin-top:14px;padding:15px;background:#fff;border-radius:12px;color:#111}#qrcode{display:flex;justify-content:center;margin:10px}#qrWrap p{font-size:12px;overflow-wrap:anywhere}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+.photo{background:#090909;border:1px solid #333;border-radius:9px;overflow:hidden}.photo img{width:100%;height:150px;object-fit:cover;display:block}.photo button{width:100%;border-radius:0;padding:8px;font-size:12px}
+.customer{margin-top:22px}.cameraBox{background:#050505;border:1px solid #333;border-radius:12px;overflow:hidden;text-align:center;padding:12px}.cameraBox video{width:100%;max-height:320px;object-fit:cover;background:#111;border-radius:8px}
+.note{border-left:3px solid var(--gold);padding:10px 13px;background:#1c190f;color:#d9cda9;font-size:12px;line-height:1.6;margin-top:14px}
+footer{text-align:center;color:#777;padding:25px;border-top:1px solid #222;font-size:12px}
+.hidden{display:none!important}
+@media(max-width:720px){header{align-items:flex-start;gap:12px;flex-direction:column}.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.hero{padding:32px 16px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">SAGAR EDITz<small>SMART PHOTO EXPERIENCE</small></div>
+ <nav><button class="secondary" onclick="showSection('admin')">Admin</button><button class="secondary" onclick="showSection('customer')">Customer Gallery</button></nav>
+</header>
+<main>
+ <section class="hero">
+  <div class="kicker">CAPTURE • SCAN • FIND • DOWNLOAD</div>
+  <h1>Your Moments.<br><span style="color:var(--gold)">One Smart Album.</span></h1>
+  <p>Event photos ko ek jagah manage karein. Har event ka QR code banayein aur guests ko unki photos tak pahunchne ka aasaan raasta dein.</p>
+  <button onclick="showSection('admin')">Create Event</button>
+ </section>
+ <div class="stats">
+  <div class="stat"><strong id="eventCount">0</strong><span>Events created</span></div>
+  <div class="stat"><strong id="photoCount">0</strong><span>Photos added (this browser)</span></div>
+  <div class="stat"><strong>QR</strong><span>Event access</span></div>
+ </div>
+ <section id="admin" class="layout">
+  <div class="card">
+   <h2>01 / Create New Event</h2>
+   <p class="muted">Event ka naam aur category bharein. Phir photos select karein.</p>
+   <label>Event name</label><input id="eventName" placeholder="e.g. Rahul & Priya Wedding">
+   <label>Event category</label><select id="eventType"><option>Wedding</option><option>Birthday</option><option>Engagement</option><option>Anniversary</option><option>Party</option><option>Other</option></select>
+   <label>Event date</label><input id="eventDate" type="date">
+   <label>Upload event photos</label><input id="photos" type="file" accept="image/*" multiple>
+   <div class="drop">Select multiple JPG / PNG photos from your device</div>
+   <button style="width:100%" onclick="createEvent()">Create Event & Generate QR</button>
+   <div class="note">Prototype note: abhi event aur photos isi browser mein rehte hain. Live multi-device customer access ke liye secure cloud storage aur backend connect karna hoga.</div>
+  </div>
+  <div class="card">
+   <h2>02 / Your Events</h2>
+   <div id="events" class="event-list"><p class="muted">Abhi koi event nahi bana. Pehla event create karein.</p></div>
+   <div id="qrWrap"><b>EVENT QR CODE</b><div id="qrcode"></div><p id="qrUrl"></p><button onclick="downloadQR()">Download QR</button></div>
+  </div>
+ </section>
+ <section id="customer" class="card customer">
+  <h2>03 / Customer Photo Finder</h2>
+  <p class="muted">Guest event QR se yahan aayega. Camera permission dene ke baad selfie capture kar sakta hai.</p>
+  <label>Choose event</label><select id="customerEvent" onchange="renderGallery()"><option value="">Select an event</option></select>
+  <div class="cameraBox">
+   <video id="video" autoplay playsinline class="hidden"></video>
+   <canvas id="selfie" class="hidden" style="width:100%;max-height:300px"></canvas>
+   <p id="cameraMsg" class="muted">Camera start karne ke liye button dabayein.</p>
+   <button onclick="startCamera()">Open Camera</button>
+   <button class="secondary" onclick="takeSelfie()">Take Selfie</button>
+  </div>
+  <div class="note">Face matching abhi demo mein active nahi hai. Iske liye production version mein face-recognition engine, secure server-side matching, guest consent aur data deletion controls add karne honge. Filhaal event gallery ki photos neeche dikhengi.</div>
+  <div id="gallery"></div>
+ </section>
+</main>
+<footer>© <span id="year"></span> SAGAR EDITz • SMART PHOTO EXPERIENCE</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const events=[];let currentQR=null,stream=null;
+document.getElementById('year').textContent=new Date().getFullYear();
+function showSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+function createEvent(){
+ const name=document.getElementById('eventName').value.trim(),type=document.getElementById('eventType').value,date=document.getElementById('eventDate').value,files=[...document.getElementById('photos').files];
+ if(!name){alert('Please enter event name.');return}
+ if(!files.length){alert('Please select at least one photo.');return}
+ const ev={id:'SE'+Date.now(),name,type,date,photos:files.map(f=>({name:f.name,url:URL.createObjectURL(f)}))};
+ events.push(ev);updateUI();document.getElementById('eventName').value='';document.getElementById('photos').value='';
+ makeQR(ev);
+}
+function updateUI(){
+ document.getElementById('eventCount').textContent=events.length;
+ document.getElementById('photoCount').textContent=events.reduce((n,e)=>n+e.photos.length,0);
+ const list=document.getElementById('events');list.innerHTML='';
+ events.forEach(e=>{const d=document.createElement('div');d.className='event';d.innerHTML=`<div><b>${escapeHTML(e.name)}</b><small>${e.type} • ${e.photos.length} photos</small></div>`;const b=document.createElement('button');b.textContent='Show QR';b.onclick=()=>makeQR(e);d.appendChild(b);list.appendChild(d)});
+ const sel=document.getElementById('customerEvent');sel.innerHTML='<option value="">Select an event</option>';
+ events.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.name;sel.appendChild(o)});
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeQR(e){
+ currentQR=e;document.getElementById('qrWrap').style.display='block';document.getElementById('qrcode').innerHTML='';
+ const url=location.href.split('#')[0]+'#event='+encodeURIComponent(e.id);
+ document.getElementById('qrUrl').textContent=url;
+ if(window.QRCode)new QRCode(document.getElementById('qrcode'),{text:url,width:190,height:190});
+ else document.getElementById('qrcode').textContent='QR library needs internet connection.';
+ document.getElementById('customerEvent').value=e.id;renderGallery();
+}
+function downloadQR(){const img=document.querySelector('#qrcode img');if(img){const a=document.createElement('a');a.href=img.src;a.download='SAGAR-EDITz-'+currentQR.id+'-QR.png';a.click()}else alert('QR code is not ready.')}
+function renderGallery(){
+ const id=document.getElementById('customerEvent').value,e=events.find(x=>x.id===id),g=document.getElementById('gallery');g.innerHTML='';
+ if(!e)return;
+ e.photos.forEach(p=>{const card=document.createElement('div');card.className='photo';const im=document.createElement('img');im.src=p.url;im.alt='Event photo';const b=document.createElement('button');b.textContent='Download Photo';b.onclick=()=>{const a=document.createElement('a');a.href=p.url;a.download=p.name;a.click()};card.append(im,b);g.appendChild(card)});
+}
+async function startCamera(){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});const v=document.getElementById('video');v.srcObject=stream;v.classList.remove('hidden');document.getElementById('cameraMsg').classList.add('hidden')}
+ catch(e){alert('Camera access nahi mila. Browser permission check karein. Camera ke liye HTTPS ya localhost zaroori hai.')}
+}
+function takeSelfie(){
+ const v=document.getElementById('video');if(!stream||!v.videoWidth){alert('Pehle camera open karein.');return}
+ const c=document.getElementById('selfie');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.classList.remove('hidden');
+}
+const hash=new URLSearchParams(location.hash.slice(1));const eid=hash.get('event');
+if(eid){document.getElementById('customer').scrollIntoView();document.getElementById('cameraMsg').textContent='QR event: '+eid+' — is demo mein event data sirf original browser mein available hai.'}
+</script>
+</body>
+</html>
